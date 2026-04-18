@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>陪餐记录填写 - 南郑区学校食堂智慧监管平台</title>
+<link rel="stylesheet" href="styles.css?v=tueApr15f">
+<style>
+  body {
+    background: linear-gradient(135deg, #165DFF 0%, #0E42D2 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .scan-form-container {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    width: 100%;
+    max-width: 480px;
+    padding: 28px;
+  }
+  .scan-form-header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .scan-form-header h1 {
+    font-size: 20px;
+    color: #1D2129;
+    margin-bottom: 8px;
+  }
+  .scan-form-header p {
+    font-size: 13px;
+    color: #86909C;
+  }
+  .school-info {
+    background: #F2F3F5;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  .school-info-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+  .school-info-row:last-child {
+    margin-bottom: 0;
+  }
+  .school-info-label {
+    color: #86909C;
+  }
+  .school-info-value {
+    color: #1D2129;
+    font-weight: 500;
+  }
+  .form-group {
+    margin-bottom: 16px;
+  }
+  .form-label {
+    display: block;
+    font-size: 14px;
+    color: #1D2129;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .form-label .required {
+    color: #F53F3F;
+  }
+  .form-control {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid #E5E6EB;
+    border-radius: 10px;
+    font-size: 15px;
+    transition: border-color 0.2s;
+    box-sizing: border-box;
+  }
+  .form-control:focus {
+    outline: none;
+    border-color: #165DFF;
+  }
+  textarea.form-control {
+    resize: vertical;
+    min-height: 80px;
+  }
+  .photo-upload {
+    border: 2px dashed #E5E6EB;
+    border-radius: 10px;
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .photo-upload:hover {
+    border-color: #165DFF;
+  }
+  .photo-upload-icon {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 8px;
+  }
+  .photo-upload-text {
+    font-size: 13px;
+    color: #86909C;
+  }
+  .photo-preview {
+    margin-top: 12px;
+    border-radius: 8px;
+    overflow: hidden;
+    max-height: 200px;
+  }
+  .photo-preview img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .submit-btn {
+    width: 100%;
+    padding: 14px;
+    background: #165DFF;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-top: 8px;
+  }
+  .submit-btn:hover {
+    background: #0E42D2;
+  }
+  .submit-btn:disabled {
+    background: #BFBFBF;
+    cursor: not-allowed;
+  }
+  .success-page {
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .success-icon {
+    width: 80px;
+    height: 80px;
+    background: #00B42A;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+  }
+  .success-icon svg {
+    width: 40px;
+    height: 40px;
+    fill: #fff;
+  }
+  .success-title {
+    font-size: 22px;
+    color: #1D2129;
+    margin-bottom: 12px;
+  }
+  .success-desc {
+    font-size: 14px;
+    color: #86909C;
+    margin-bottom: 24px;
+  }
+  .back-btn {
+    padding: 12px 32px;
+    background: #F2F3F5;
+    color: #1D2129;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .error-page {
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .error-icon {
+    width: 80px;
+    height: 80px;
+    background: #F53F3F;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+  }
+  .error-icon svg {
+    width: 40px;
+    height: 40px;
+    fill: #fff;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- 加载中 -->
+  <div id="loadingPage" class="scan-form-container" style="text-align:center;padding:60px 20px">
+    <div style="width:48px;height:48px;border:3px solid #E5E6EB;border-top-color:#165DFF;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 16px"></div>
+    <p style="color:#86909C">加载中...</p>
+  </div>
+
+  <!-- 填写表单 -->
+  <div id="formPage" class="scan-form-container" style="display:none">
+    <div class="scan-form-header">
+      <h1>🍽️ 陪餐记录填写</h1>
+      <p>请填写陪餐信息，提交后将自动保存</p>
+    </div>
+
+    <div class="school-info">
+      <div class="school-info-row">
+        <span class="school-info-label">学校</span>
+        <span class="school-info-value" id="schoolName">-</span>
+      </div>
+    </div>
+
+    <form id="accompanyForm">
+      <div class="form-group">
+        <label class="form-label">食堂位置 <span class="required">*</span></label>
+        <select class="form-control" id="location" required>
+          <option value="">请选择食堂位置</option>
+          <option value="一楼学生食堂">一楼学生食堂</option>
+          <option value="二楼教工餐厅">二楼教工餐厅</option>
+          <option value="三楼多功能厅">三楼多功能厅</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">陪餐人姓名 <span class="required">*</span></label>
+        <input type="text" class="form-control" id="personName" placeholder="请输入您的姓名" required>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group">
+          <label class="form-label">开始时间 <span class="required">*</span></label>
+          <input type="datetime-local" class="form-control" id="startTime" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">结束时间 <span class="required">*</span></label>
+          <input type="datetime-local" class="form-control" id="endTime" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">陪餐对象 <span class="required">*</span></label>
+        <input type="text" class="form-control" id="target" placeholder="例如：三年级（2）班学生" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">陪餐食谱 <span class="required">*</span></label>
+        <input type="text" class="form-control" id="recipe" placeholder="例如：红烧肉/炒白菜/西红柿蛋花汤/米饭" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">陪餐金额（元） <span class="required">*</span></label>
+        <input type="number" class="form-control" id="amount" step="0.01" placeholder="15.00" required>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group">
+          <label class="form-label">餐前拍照</label>
+          <div class="photo-upload" onclick="document.getElementById('beforePhoto').click()">
+            <svg class="photo-upload-icon" viewBox="0 0 24 24" fill="#86909C">
+              <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+            </svg>
+            <div class="photo-upload-text">点击上传餐前照片</div>
+          </div>
+          <input type="file" id="beforePhoto" accept="image/*" style="display:none" onchange="previewPhoto(this, 'beforePreview')">
+          <div id="beforePreview" class="photo-preview" style="display:none"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">餐后拍照</label>
+          <div class="photo-upload" onclick="document.getElementById('afterPhoto').click()">
+            <svg class="photo-upload-icon" viewBox="0 0 24 24" fill="#86909C">
+              <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+            </svg>
+            <div class="photo-upload-text">点击上传餐后照片</div>
+          </div>
+          <input type="file" id="afterPhoto" accept="image/*" style="display:none" onchange="previewPhoto(this, 'afterPreview')">
+          <div id="afterPreview" class="photo-preview" style="display:none"></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">陪餐感受</label>
+        <textarea class="form-control" id="feeling" rows="3" placeholder="请记录陪餐过程中的观察和感受..."></textarea>
+      </div>
+
+      <button type="submit" class="submit-btn">提交陪餐记录</button>
+    </form>
+  </div>
+
+  <!-- 提交成功 -->
+  <div id="successPage" class="scan-form-container" style="display:none">
+    <div class="success-page">
+      <div class="success-icon">
+        <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+      </div>
+      <h2 class="success-title">提交成功</h2>
+      <p class="success-desc">您的陪餐记录已保存，感谢您的参与！</p>
+      <button class="back-btn" onclick="location.reload()">继续填写</button>
+    </div>
+  </div>
+
+  <!-- 错误页面 -->
+  <div id="errorPage" class="scan-form-container" style="display:none">
+    <div class="error-page">
+      <div class="error-icon">
+        <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </div>
+      <h2 class="success-title" style="color:#F53F3F">二维码无效</h2>
+      <p class="success-desc" id="errorMessage">该二维码已过期或不存在</p>
+      <button class="back-btn" onclick="location.reload()">重试</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// 从URL获取参数
+function getUrlParam(name) {
+  const params = new URLSearchParams(window.location.search);
+  return params.get(name);
+}
+
+// 从 localStorage 获取二维码数据（与生成页面共享数据）
+function getQRCodeDatabase() {
+  const stored = localStorage.getItem('accompanyQRDatabase');
+  if (stored) {
+    return JSON.parse(stored);
+  }
+  // 默认演示数据
+  return {
+    'QR001': { school: '城关小学', location: '一楼学生食堂', defaultAmount: 15.00, status: '启用中' },
+    'QR002': { school: '城关小学', location: '二楼教工餐厅', defaultAmount: 18.00, status: '启用中' },
+    'QR003': { school: '城关小学', location: '一楼学生食堂-家长通道', defaultAmount: 15.00, status: '已停用' }
+  };
+}
+
+let qrCodeDatabase = {};
+let currentQRCode = null;
+
+// 页面加载
+window.onload = function() {
+  // 在页面加载时获取最新的二维码数据库
+  qrCodeDatabase = getQRCodeDatabase();
+  
+  const qrId = getUrlParam('qr');
+  
+  console.log('QR ID:', qrId);
+  console.log('Database:', qrCodeDatabase);
+
+  if (!qrId) {
+    showError('二维码参数缺失');
+    return;
+  }
+  
+  if (!qrCodeDatabase[qrId]) {
+    showError('二维码不存在，请重新生成');
+    return;
+  }
+
+  currentQRCode = qrCodeDatabase[qrId];
+
+  if (currentQRCode.status !== '启用中') {
+    showError('该二维码已停用');
+    return;
+  }
+
+  // 显示表单页面
+  document.getElementById('loadingPage').style.display = 'none';
+  document.getElementById('formPage').style.display = 'block';
+
+  // 填充学校信息
+  document.getElementById('schoolName').textContent = currentQRCode.school;
+
+  // 设置默认时间
+  const now = new Date();
+  const defaultStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 11, 30);
+  const defaultEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0);
+  document.getElementById('startTime').value = formatDateTimeLocal(defaultStart);
+  document.getElementById('endTime').value = formatDateTimeLocal(defaultEnd);
+};
+
+// 格式化日期时间为datetime-local格式
+function formatDateTimeLocal(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  return `${year}-${month}-${day}T${hours}:${minutes}`;
+}
+
+// 预览照片
+function previewPhoto(input, previewId) {
+  const preview = document.getElementById(previewId);
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      preview.innerHTML = '<img src="' + e.target.result + '">';
+      preview.style.display = 'block';
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+// 显示错误页面
+function showError(message) {
+  document.getElementById('loadingPage').style.display = 'none';
+  document.getElementById('errorPage').style.display = 'block';
+  document.getElementById('errorMessage').textContent = message;
+}
+
+// 表单提交
+document.getElementById('accompanyForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+
+  const submitBtn = document.querySelector('.submit-btn');
+  submitBtn.disabled = true;
+  submitBtn.textContent = '提交中...';
+
+  // 收集表单数据
+  const now = new Date();
+  const formData = {
+    id: 'AC' + now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0') + String(now.getDate()).padStart(2, '0') + String(Math.random()).slice(2, 5),
+    school: currentQRCode.school,
+    location: document.getElementById('location').value,
+    person: document.getElementById('personName').value.trim(),
+    target: document.getElementById('target').value.trim(),
+    recipe: document.getElementById('recipe').value.trim(),
+    amount: parseFloat(document.getElementById('amount').value),
+    startTime: document.getElementById('startTime').value.replace('T', ' '),
+    endTime: document.getElementById('endTime').value.replace('T', ' '),
+    feeling: document.getElementById('feeling').value.trim(),
+    beforePhoto: document.getElementById('beforePhoto').files.length > 0,
+    afterPhoto: document.getElementById('afterPhoto').files.length > 0,
+    source: 'qrcode',
+    qrId: getUrlParam('qr'),
+    createTime: now.toISOString().slice(0, 16).replace('T', ' '),
+    createBy: '扫码录入',
+    status: '已完成'
+  };
+
+  // 模拟提交（实际应发送到后端）
+  setTimeout(() => {
+    // 保存到localStorage（实际应发送到后端）
+    let accompanyData = JSON.parse(localStorage.getItem('accompanyData') || '[]');
+    accompanyData.push(formData);
+    localStorage.setItem('accompanyData', JSON.stringify(accompanyData));
+
+    // 显示成功页面
+    document.getElementById('formPage').style.display = 'none';
+    document.getElementById('successPage').style.display = 'block';
+  }, 1000);
+});
+</script>
+</body>
+</html>
